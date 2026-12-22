@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Smart NOC | 智慧設備與網路告警系統</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+  <script defer src="{{ url_for('static',filename='app.js') }}"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark" aria-hidden="true"><span></span><span></span><span></span><i></i></div><div><strong>SMART NOC</strong><small>AIoT · 維運中心</small></div></div>
+    <nav aria-label="主要導覽">
+      <a href="#overview" class="selected"><span class="nav-icon">▦</span>監控總覽</a>
+      <a href="#network"><span class="nav-icon">⌁</span>網路設備</a>
+      <a href="#alerts"><span class="nav-icon">◷</span>事件紀錄</a>
+      <a href="#assistant"><span class="nav-icon">✦</span>AI 維運助理</a>
+    </nav>
+    <div class="sidebottom"><div class="side-status"><i id="sideDot"></i><span id="sideState">連線中</span></div><small>Raspberry Pi · N97141433</small><small>智慧物聯網期末專案</small></div>
+  </aside>
+  <main>
+    <header class="topbar"><span class="project">智慧設備與網路異常告警系統</span><div class="topright"><span class="clock" id="clock">--:--:--</span><span class="tag neutral" id="apiStatus">連線中</span></div></header>
+    <div class="content" id="overview">
+      <section class="heading"><div><p class="eyebrow">即時狀態總覽</p><h1>設備監控中心</h1><p class="sub">設備健康、網路品質與告警事件集中監控</p></div><div class="heading-actions"><span id="updated" class="muted">等待首筆資料</span><button id="refresh" class="button secondary">↻ 更新資料</button></div></section>
+      <div id="notice" role="status" class="notice hidden"></div>
+      <div id="demoBanner" class="demo-banner hidden"><strong>展示模式 · 模擬事件</strong><span id="demoDetail"></span><button class="button secondary" id="clearDemoTop">結束展示</button></div>
+      <section class="metrics" aria-label="設備指標">
+        <article class="metric"><div class="metric-top"><span>CPU 溫度</span><span class="metric-icon">℃</span></div><div class="metric-value" id="tempVal">--</div><div class="metric-foot"><span id="tempState" class="tag neutral">待測量</span><span>警告 ≥ 65°C</span></div><div class="meter"><i id="tempBar"></i></div></article>
+        <article class="metric"><div class="metric-top"><span>CPU 使用率</span><span class="metric-icon">▣</span></div><div class="metric-value" id="cpuVal">--</div><div class="metric-foot"><span id="cpuState" class="tag neutral">待測量</span><span>警告 ≥ 80%</span></div><div class="meter"><i id="cpuBar"></i></div></article>
+        <article class="metric"><div class="metric-top"><span>記憶體使用率</span><span class="metric-icon">▤</span></div><div class="metric-value" id="ramVal">--</div><div class="metric-foot"><span id="ramState" class="tag neutral">待測量</span><span>警告 ≥ 80%</span></div><div class="meter"><i id="ramBar"></i></div></article>
+        <article class="metric"><div class="metric-top"><span>磁碟使用率</span><span class="metric-icon">◉</span></div><div class="metric-value" id="diskVal">--</div><div class="metric-foot"><span id="diskState" class="tag neutral">待測量</span><span>警告 ≥ 80%</span></div><div class="meter"><i id="diskBar"></i></div></article>
+      </section>
+      <div class="middle">
+        <section class="panel chart-panel"><div class="panelhead"><div><h2>監控趨勢</h2><p>歷史真實量測 · 最近樣本</p></div><select id="historyCount" aria-label="趨勢範圍"><option value="120">最近 120 筆</option><option value="360">最近 360 筆</option><option value="720">最近 720 筆</option></select></div>
+          <div class="chart-toolbar" id="chartTabs"><button data-metric="temp" class="active">溫度</button><button data-metric="cpu">CPU</button><button data-metric="ram">記憶體</button><button data-metric="disk">磁碟</button><button data-metric="ping">平均 Ping</button></div>
+          <div class="chart-wrap"><canvas id="trend" aria-label="監控歷史趨勢圖"></canvas></div><div class="chart-caption"><span><i class="legend-line"></i><span id="chartName">CPU 溫度</span></span><span id="chartSummary">等待資料</span><span><i class="legend-threshold"></i>警告門檻</span></div>
+        </section>
+        <section class="panel hardware-panel"><div class="panelhead"><div><h2>告警輸出</h2><p id="hwReason">GPIO 初始化中</p></div><span id="hwMode" class="tag neutral">未就緒</span></div>
+          <div class="overall"><div id="overallLight" class="overall-light"></div><div><strong id="alarmLevel">等待資料</strong><small><span id="activeCount">0</span> 筆作用中告警</small></div></div>
+          <div class="hardware-visual"><div class="device"><div id="ledVisual" class="led"><span></span></div><strong>LED</strong><small id="ledText">PIN 11</small></div><div class="device"><div class="buzzer"><div></div><span id="soundIcon" class="sound-icon">)))</span></div><strong>蜂鳴器</strong><small id="buzzerText">PIN 12</small></div></div>
+          <button id="muteBtn" class="button secondary wide">靜音 120 秒</button>
+          <div class="demo-controls"><p>展示測試 <span class="tag warning">45 秒自動結束</span></p><div><button id="demoOffline" class="button danger-outline">模擬斷線</button><button id="demoTemp" class="button warning-outline">模擬高溫</button></div><button id="clearDemo" class="button quiet wide">清除展示告警</button></div>
+        </section>
+      </div>
+      <section class="panel" id="network"><div class="panelhead"><div><h2>網路設備</h2><p>連續三次無回應才觸發嚴重告警。Ping 無回應不等於設備故障。</p></div><span class="tag neutral" id="targetCount">0 / 8 台</span></div>
+        <form id="targetForm" class="target-form"><label>設備名稱<input id="targetName" required maxlength="60" placeholder="例如：筆電"></label><label>IPv4 位址<input id="targetHost" required maxlength="15" placeholder="192.168.137.1"></label><button class="button primary" type="submit">＋ 新增監控</button></form>
+        <div class="statline"><span><i class="dot green"></i><b id="onlineCount">0</b> 正常</span><span><i class="dot amber"></i><b id="pendingCount">0</b> 延遲／待確認</span><span><i class="dot red"></i><b id="offlineCount">0</b> 無回應</span><span><i class="dot gray"></i><b id="errorCount">0</b> 無法測量</span></div>
+        <div class="table-scroll"><table><thead><tr><th>設備名稱 / IP</th><th>狀態</th><th>Ping 延遲</th><th>連續無回應</th><th>操作</th></tr></thead><tbody id="targetRows"></tbody></table></div>
+      </section>
+      <section class="panel" id="alerts"><div class="panelhead"><div><h2>告警事件紀錄</h2><p>依發生時間排序，實際與展示事件明確分開</p></div><div class="actions"><a class="button secondary" href="/api/export?kind=samples">匯出量測</a><a class="button secondary" href="/api/export?kind=events">匯出告警</a></div></div>
+        <div class="filter"><label for="eventFilter">事件篩選</label><select id="eventFilter"><option value="all">全部事件</option><option value="live">實際事件</option><option value="demo">展示事件</option><option value="active">作用中</option></select></div>
+        <div class="table-scroll event-table"><table><thead><tr><th>等級 / 來源</th><th>設備與事件</th><th>發生時間</th><th>結束時間</th><th>持續時間</th></tr></thead><tbody id="eventRows"></tbody></table></div>
+      </section>
+      <section class="panel assistant-panel" id="assistant"><div class="panelhead"><div><h2><span class="ai-symbol">✦</span> AI 維運助理</h2><p>Gemini 唯讀分析 · 不會自動控制 GPIO 或變更監控設定</p></div><span id="aiState" class="tag neutral">檢查設定</span></div><div id="chatLog" class="chat-log"><div class="message assistant"><strong>維運助理</strong><p>你好！可以詢問目前設備狀態、告警紀錄或歷史監控趨勢。</p></div></div>
+        <div class="suggestions"><button data-question="目前有什麼異常？請分析並提出檢查建議。">分析目前異常</button><button data-question="整理最近的實際告警紀錄，排除展示事件。">最近告警摘要</button><button data-question="請根據歷史資料分析 CPU 溫度趨勢。">CPU 溫度趨勢</button></div>
+        <form id="chatForm" class="chat-form"><input id="question" placeholder="輸入維運問題…" maxlength="500" required aria-label="詢問 AI"><button type="submit" id="send" class="button primary">送出 →</button></form>
+      </section>
+      <footer>國立成功大學 智慧物聯網系統設計與實作 · N97141433<span id="uptime">運作時間 --</span></footer>
+    </div>
+  </main>
+</div>
+</body>
+</html>
